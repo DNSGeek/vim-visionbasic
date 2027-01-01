@@ -135,6 +135,25 @@ EXTRA_NOTES = {
 }
 
 
+def _guess_category(name):
+    if name.startswith(("BMP", "MOB")):
+        return "graphics"
+    if "INT" in name:
+        return "system"
+    if name.startswith("MODULE"):
+        return "editor"
+    if name.startswith("POINT"):
+        return "flow"
+    return "memory"
+
+
+def _group_of(kw):
+    for gid, _label, pred in SCOPE_GROUPS:
+        if pred(kw):
+            return gid
+    return "system"
+
+
 def load(path=None):
     with open(path or source_path()) as fh:
         raw = json.load(fh)
@@ -197,25 +216,6 @@ def load(path=None):
         "notes": {"math": MATH_WARNING, "variables": VAR_NOTE},
         "keywords": keywords,
     }
-
-
-def _guess_category(name):
-    if name.startswith(("BMP", "MOB")):
-        return "graphics"
-    if "INT" in name:
-        return "system"
-    if name.startswith("MODULE"):
-        return "editor"
-    if name.startswith("POINT"):
-        return "flow"
-    return "memory"
-
-
-def _group_of(kw):
-    for gid, _label, pred in SCOPE_GROUPS:
-        if pred(kw):
-            return gid
-    return "system"
 
 
 def groups(db):
