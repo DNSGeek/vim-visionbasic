@@ -331,6 +331,15 @@ function! visionbasic#doc(...) abort
   if l:tail !=# '' && has_key(s:db, toupper(l:word . l:tail))
     let l:word .= l:tail
   endif
+  " Crunched source: the word under the cursor may be `GOSUB9200` or `MOB0`.
+  if empty(visionbasic#render(l:word))
+    let l:names = copy(s:db)
+    for l:m in s:mnemonics
+      let l:names[l:m] = 1
+    endfor
+    let l:head = visionbasic#code#prefix(l:word, l:names)
+    let l:word = l:head ==# '' ? l:word : l:head
+  endif
   let l:text = visionbasic#render(l:word)
   if empty(l:text)
     echohl WarningMsg
@@ -386,39 +395,38 @@ endfunction
 " Uppercase Vision BASIC keywords on a line, leaving strings and comments be.
 function! visionbasic#uppercase_line(lnum) abort
   let l:line = getline(a:lnum)
-  if l:line ==# ''
-    return
-  endif
-  let l:result = ''
-  let l:i = 0
-  let l:len = strlen(l:line)
-  while l:i < l:len
-    let l:ch = l:line[l:i]
-    if l:ch ==# '"'
-      " Copy the string literal verbatim.
-      let l:end = stridx(l:line, '"', l:i + 1)
-      let l:end = l:end < 0 ? l:len - 1 : l:end
-      let l:result .= strpart(l:line, l:i, l:end - l:i + 1)
-      let l:i = l:end + 1
-    elseif l:ch ==# ';'
-      let l:result .= strpart(l:line, l:i)
-      break
+  let l:code = visionbasic#code#mask(l:line)
+  let l:result = l:line
+  " A whole name, ending early at THEN: `IFD<SCRTHEN100`.
+  let l:name = '\c\a\%(\%(THEN\)\@![[:alnum:]!@#%&?]\)*[$#]\='
+  let l:word = matchstrpos(l:code, l:name)
+  while l:word[1] >= 0
+    let [l:text, l:start, l:end] = l:word
+    let l:upper = toupper(l:text)
+    let l:asm = visionbasic#in_assembly(l:code, l:start)
+    " In assembler a statement starts with a mnemonic: `ORA87` is not OR.
+    let l:first = strpart(l:upper, 0, 3)
+    if l:asm && strpart(l:code, 0, l:start) =~# '[[:]\s*$'
+      \ && index(s:mnemonics, l:first) >= 0
+      let l:head = l:first
+    elseif has_key(s:db, l:upper)
+      let l:head = l:upper
     else
-      let l:word = matchstr(l:line, '^\a[[:alnum:]!@#%&?]*[$#]\=', l:i)
-      if l:word ==# ''
-        let l:result .= l:ch
-        let l:i += 1
-      else
-        if toupper(l:word) ==# 'REM'
-          let l:result .= 'REM' . strpart(l:line, l:i + 3)
-          break
-        endif
-        let l:up = toupper(l:word)
-        let l:known = has_key(s:db, l:up) || index(s:mnemonics, l:up) >= 0
-        let l:result .= l:known ? l:up : l:word
-        let l:i += strlen(l:word)
+      " A keyword run into what follows it, as in `gosub9200` or `bne9270`.
+      let l:head = visionbasic#code#prefix(l:text, s:db)
+      if l:head ==# '' && l:asm
+        let l:head = index(s:mnemonics, strpart(l:upper, 0, 3)) >= 0
+          \ ? strpart(l:upper, 0, 3) : ''
       endif
     endif
+    if l:head !=# ''
+      let l:size = strlen(l:head)
+      let l:result = strpart(l:result, 0, l:start) . l:head
+        \ . strpart(l:result, l:start + l:size)
+      " Carry on straight after the keyword: `fornext`, `printchr$`.
+      let l:end = l:start + l:size
+    endif
+    let l:word = matchstrpos(l:code, l:name, l:end)
   endwhile
   if l:result !=# l:line
     call setline(a:lnum, l:result)

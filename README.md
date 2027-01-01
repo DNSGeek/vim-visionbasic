@@ -76,6 +76,10 @@ Comments are handled properly in both modes: `REM` swallows the rest of the line
 starts a comment where machine language is actually in play — never where it is
 the `PRINT` separator.
 
+Crunched source is understood throughout: `MOB0`, `GOSUB9200`, `FORD=0TO7` and
+`[BNE9270` highlight, document, uppercase and renumber the same as their spaced
+forms.
+
 ### Keyword documentation
 
 Press `K` on any keyword — or run `:VBDoc MOBXY` — for the full entry in a
@@ -103,8 +107,9 @@ syntax line in the menu and the full entry in the preview window. Inside a
 `:VBRenumber` knows which arguments are actually line numbers: all of them after
 `GOTO`, `GOSUB`, `THEN` and `ELSE` (including `ON A GOTO 10,20,30`), the first
 after `DESC`, `TRAP` and `DO`, the **second** after `INTERRUPT` (the first is a
-raster line), and the target of `POINT`. Text inside `REM` and `;` comments is
-left alone.
+raster line), every `=` target of `POINT`, and assembler branch and jump targets
+such as `JMP1000`. Crunched forms like `GOSUB9200` are followed too. Text inside
+strings and comments is left alone.
 
 ### Auto-uppercase
 

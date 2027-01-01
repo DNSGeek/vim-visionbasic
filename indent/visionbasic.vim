@@ -20,15 +20,14 @@ if exists('*GetVisionBasicIndent')
   finish
 endif
 
-let s:open = '\c\<\%(FOR\|PROC\|STARTINT\|LOCAL\|ASSEM\)\>\|\c\<MODULE\>\%(\s\+END\>\)\@!'
-let s:close = '\c\<\%(NEXT\|RETURN\|INTEND\|GLOBAL\|BASIC\)\>\|\c\<MODULE\s\+END\>'
+" No \> here: crunched source runs straight on, as in FORD=0TO7.
+let s:open = '\c\a\@<!\%(FOR\|PROC\|STARTINT\|LOCAL\|ASSEM\|MODULE\%(\s*END\)\@!\)'
+let s:close = '\c\a\@<!\%(NEXT\|RETURN\|INTEND\|GLOBAL\|BASIC\|MODULE\s*END\)'
 
 " Everything after the line number, with strings and comments blanked out.
 function! s:Code(lnum) abort
-  let l:line = substitute(getline(a:lnum), '^\s*\d\+\s\=', '', '')
-  let l:line = substitute(l:line, '"[^"]*"\=', '', 'g')
-  let l:line = substitute(l:line, '\c\<REM\>.*$', '', '')
-  return substitute(l:line, ';.*$', '', '')
+  let l:code = visionbasic#code#mask(getline(a:lnum))
+  return substitute(l:code, '^\s*\d\+\s\=', '', '')
 endfunction
 
 function! s:Count(text, pattern) abort

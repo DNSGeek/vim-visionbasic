@@ -126,8 +126,9 @@ for name, args, desc in [
             "Renumber every numbered line in the buffer and follow the references: "
             "GOTO, GOSUB, THEN and ELSE targets, the line numbers of DESC, TRAP and DO, "
             "the second argument of INTERRUPT (the first is a raster line, not a line "
-            "number) and the target of POINT. Text inside REM and ; comments is left "
-            "untouched."
+            "number), every = target of POINT, and assembler branch and jump targets "
+            "such as JMP1000. Crunched forms like GOSUB9200 are followed too. Text "
+            "inside strings and comments is left untouched."
         ),
     ),
     (

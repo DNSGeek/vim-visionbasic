@@ -23,7 +23,8 @@ let s:markers = join([
   \ 'MOBSET', 'MOBXY', 'PADBUT', 'PANX', 'PANY', 'PLIST', 'REUPEEK', 'REUPOKE',
   \ 'SIDCLR', 'STARTINT', 'VIDLOC', 'VLIST', 'WHOLE',
   \ ], '\|')
-let s:pattern = '\c\<\%(' . s:markers . '\)\>\|\c\<DESC\s\+\d\+\s*,'
+" Not followed by a letter, rather than \>: crunched source has `MOBCOL1`.
+let s:pattern = '\c\<\%(' . s:markers . '\)\a\@!\|\c\<DESC\s*\d\+\s*,'
 
 " Generic guesses a positive Vision BASIC sniff is allowed to win against.
 " Anything else was chosen deliberately — by the user or a modeline — and is
