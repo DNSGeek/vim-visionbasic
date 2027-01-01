@@ -22,8 +22,8 @@ def source_path(argv=None):
     path = os.path.expanduser(path)
     if not os.path.exists(path):
         raise SystemExit(
-            "Vision BASIC plugin definition not found: %s\n"
-            "Pass --plugin PATH or set VISIONBASIC_PLUGIN." % path
+            f"Vision BASIC plugin definition not found: {path}\n"
+            "Pass --plugin PATH or set VISIONBASIC_PLUGIN."
         )
     return path
 

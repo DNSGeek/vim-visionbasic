@@ -22,7 +22,7 @@ def rule(char="="):
 
 def head(title, tag):
     rule()
-    w("%-*s%s" % (W - len(tag) - 2, title, "*" + tag + "*"))
+    w(f"{title:<{W - len(tag) - 2}}*{tag}*")
     w("")
 
 
@@ -37,7 +37,7 @@ w("                    VISION BASIC — REFERENCE MANUAL")
 w("")
 para(
     "Syntax highlighting, keyword documentation, completion and line-number "
-    "tooling for Vision BASIC %s by Dennis Osborn. %s" % (db["version"], db["url"])
+    "tooling for Vision BASIC {} by Dennis Osborn. {}".format(db["version"], db["url"])
 )
 w("")
 para(
@@ -96,42 +96,52 @@ for name, args, desc in [
     (
         ":VBDoc",
         "[{keyword}]",
-        "Show the reference entry for {keyword}, or for the word under the cursor, "
-        "in a preview window. Completes on every Vision BASIC keyword and 6502 "
-        "mnemonic.",
+        (
+            "Show the reference entry for {keyword}, or for the word under the cursor, "
+            "in a preview window. Completes on every Vision BASIC keyword and 6502 "
+            "mnemonic."
+        ),
     ),
     (
         ":VBCommentMode",
         "",
-        "Toggle 'commentstring' between REM (BASIC mode) and ; (machine language "
-        "mode). Vision BASIC uses both, and 'commentstring' can only hold one.",
+        (
+            "Toggle 'commentstring' between REM (BASIC mode) and ; (machine language "
+            "mode). Vision BASIC uses both, and 'commentstring' can only hold one."
+        ),
     ),
     (
         ":VBNumber",
         "[{start}] [{step}]",
-        "Add line numbers to the unnumbered lines in the range, starting at {start} "
-        "(default 10) and counting up by {step} (default 10). Lines that already "
-        "carry a number are left alone. Defaults to the whole file.",
+        (
+            "Add line numbers to the unnumbered lines in the range, starting at {start} "
+            "(default 10) and counting up by {step} (default 10). Lines that already "
+            "carry a number are left alone. Defaults to the whole file."
+        ),
     ),
     (
         ":VBRenumber",
         "[{start}] [{step}]",
-        "Renumber every numbered line in the buffer and follow the references: "
-        "GOTO, GOSUB, THEN and ELSE targets, the line numbers of DESC, TRAP and DO, "
-        "the second argument of INTERRUPT (the first is a raster line, not a line "
-        "number) and the target of POINT. Text inside REM and ; comments is left "
-        "untouched.",
+        (
+            "Renumber every numbered line in the buffer and follow the references: "
+            "GOTO, GOSUB, THEN and ELSE targets, the line numbers of DESC, TRAP and DO, "
+            "the second argument of INTERRUPT (the first is a raster line, not a line "
+            "number) and the target of POINT. Text inside REM and ; comments is left "
+            "untouched."
+        ),
     ),
     (
         ":VBUppercase",
         "",
-        "Fold the Vision BASIC keywords and 6502 mnemonics in the range up to "
-        "upper case, leaving string literals, comments and your own variable names "
-        "alone. Defaults to the whole file.",
+        (
+            "Fold the Vision BASIC keywords and 6502 mnemonics in the range up to "
+            "upper case, leaving string literals, comments and your own variable names "
+            "alone. Defaults to the whole file."
+        ),
     ),
 ]:
-    tag = "*%s*" % name
-    w("%-*s%s" % (W - len(tag), (name + " " + args).rstrip(), tag))
+    tag = f"*{name}*"
+    w(f"{(name + ' ' + args).rstrip():<{W - len(tag)}}{tag}")
     para(desc, "    ")
     w("")
 
@@ -221,7 +231,7 @@ for group, what in [
     ("vbIOKeyword", "disk, file and input commands"),
     ("vbSystemKeyword", "system, timing and interrupt commands"),
 ]:
-    w("  %-20s %s" % (group, what))
+    w(f"  {group:<20} {what}")
 w("")
 
 head("7. Language quirks", "visionbasic-quirks")
@@ -267,16 +277,16 @@ for gid, label, members in vbdb.groups(db):
         if kw.get("fragment"):
             continue
         name = vbdb.display(kw["keyword"])
-        tag = "*visionbasic-%s*" % name
+        tag = f"*visionbasic-{name}*"
         w("")
-        w("%-*s%s" % (max(1, W - len(tag)), kw.get("syntax", name), tag))
+        w(f"{kw.get('syntax', name):<{max(1, W - len(tag))}}{tag}")
         para(kw.get("description", ""), "    ")
         if kw.get("parameters"):
             w("")
             for p in kw["parameters"]:
                 label_ = p["name"] + (" (optional)" if p.get("optional") else "")
                 rng = p.get("range") or p.get("type") or ""
-                w("      %-16s %s" % (label_, rng))
+                w(f"      {label_:<16} {rng}")
                 if p.get("description"):
                     para(p["description"], "        ")
         if kw.get("example"):

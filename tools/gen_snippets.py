@@ -33,20 +33,23 @@ CHOICE = re.compile(r"\$\{(\d+)\|([^|}]*)\|\}")
 
 def convert(line):
     line = CHOICE.sub(
-        lambda m: "${%s:%s}" % (m.group(1), m.group(2).split(",")[0]), line
+        lambda m: "${{{}:{}}}".format(m.group(1), m.group(2).split(",")[0]), line
     )
     return line.replace("\\$", "$")
 
 
 if not os.path.exists(SRC):
-    raise SystemExit("Snippet definitions not found: %s\nPass --snippets PATH." % SRC)
-snippets = json.load(open(SRC))
+    raise SystemExit(f"Snippet definitions not found: {SRC}\nPass --snippets PATH.")
+with open(SRC) as fh:
+    snippets = json.load(fh)
 ordered = sorted(snippets.items(), key=lambda kv: kv[1]["prefix"])
 
 ulti = list(HEADER)
 for name, snip in ordered:
     ulti.append(
-        'snippet %s "%s" b' % (snip["prefix"], snip["description"].replace('"', "'"))
+        'snippet {} "{}" b'.format(
+            snip["prefix"], snip["description"].replace('"', "'")
+        )
     )
     for line in snip["body"]:
         ulti.append(convert(line))
@@ -55,7 +58,7 @@ for name, snip in ordered:
 
 snipmate = list(HEADER)
 for name, snip in ordered:
-    snipmate.append("snippet %s %s" % (snip["prefix"], snip["description"]))
+    snipmate.append("snippet {} {}".format(snip["prefix"], snip["description"]))
     for line in snip["body"]:
         snipmate.append("\t" + convert(line))
     snipmate.append("")

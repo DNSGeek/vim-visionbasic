@@ -3,7 +3,6 @@
 import os
 import re
 import sys
-import textwrap
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -64,8 +63,12 @@ def wrap_keywords(command, names, width=78):
 
 w('" Vim syntax file')
 w('" Language:    Vision BASIC (compiled BASIC for the Commodore 64)')
-w('" URL:         %s' % db["url"])
-w('" Generated:   from the C64 IDE VisionBASIC %s plugin definition.' % db["version"])
+w('" URL:         {}'.format(db["url"]))
+w(
+    '" Generated:   from the C64 IDE VisionBASIC {} plugin definition.'.format(
+        db["version"]
+    )
+)
 w('"              Token table extracted from VISION BASIC.VEX ($AC31);')
 w('"              keyword docs from the Vision BASIC Cheat Sheet.')
 w('" NOTE:        Generated file — regenerate rather than editing by hand.')
@@ -153,9 +156,9 @@ for gid, label, members in vbdb.groups(db):
     odd = sorted(n for n in names if not (vbdb.plain(vbdb.display(n)) and " " not in n))
     if not plain and not odd:
         continue
-    w('" ─── %s ' % comment + "─" * max(3, 74 - len(comment)))
+    w(f'" ─── {comment} ' + "─" * max(3, 74 - len(comment)))
     if plain:
-        for line in wrap_keywords("syntax keyword %s" % group, plain):
+        for line in wrap_keywords(f"syntax keyword {group}", plain):
             w(line)
     for n in odd:
         # CHR$, GET#, MODULE END, POINT TAG, SPC( ...
@@ -165,13 +168,13 @@ for gid, label, members in vbdb.groups(db):
             tail = r"\>"
         else:
             tail = ""
-        w(r"syntax match %s /\<%s%s/" % (group, pat, tail))
+        w(rf"syntax match {group} /\<{pat}{tail}/")
     w("")
 
 w('" ─── ML-safe commands ────────────────────────────────────────────────────────')
 w('" Commands that remain usable inside an ASSEM block. Highlighting is provided')
 w('" by the groups above; the list is exposed for :help and for ftplugin use.')
-w("let b:visionbasic_ml_safe = [%s]" % ", ".join("'%s'" % k for k in db["mlSafe"]))
+w("let b:visionbasic_ml_safe = [{}]".format(", ".join(f"'{k}'" for k in db["mlSafe"])))
 w("")
 
 w('" ─── Highlight links ─────────────────────────────────────────────────────────')
@@ -195,13 +198,12 @@ w("highlight default link vbAsmImmediate  Delimiter")
 w("highlight default link vbLabelDef      Function")
 w("highlight default link vbProcCall      Function")
 w("highlight default link vbUnimplemented Error")
-for gid in GROUPS:
-    group, link, _ = GROUPS[gid]
-    w("highlight default link %-18s %s" % (group, link))
+for group, link, _ in GROUPS.values():
+    w(f"highlight default link {group:<18} {link}")
 w("")
 w('" Legacy group names from earlier releases of this plugin.')
 for old, new in LEGACY_LINKS:
-    w("highlight default link %-18s %s" % (old, new))
+    w(f"highlight default link {old:<18} {new}")
 w("")
 w("let b:current_syntax = 'visionbasic'")
 
