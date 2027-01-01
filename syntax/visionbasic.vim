@@ -15,121 +15,249 @@ endif
 syntax case ignore
 syntax sync minlines=50
 
-" ─── Comments ────────────────────────────────────────────────────────────────
-" A :syntax keyword always outranks a :syntax match, so REM is deliberately
-" absent from the keyword groups below and handled as a region instead.
-syntax region vbComment matchgroup=vbCommentKeyword start=/\<REM\>/ end=/$/ oneline contains=vbTodo
-" ";" only starts a comment in machine-language context — in BASIC it is the
-" PRINT separator, so match it after "]", on its own line, or inside [].
-syntax match vbMLComment /^\s*;.*$/ contains=vbTodo
-syntax match vbMLComment /\%(^\s*\d\+\s\+\)\@<=;.*$/ contains=vbTodo
-syntax match vbMLComment /\%(\]\s*\)\@<=;.*$/ contains=vbTodo
-syntax match vbMLComment contained /;.*$/ contains=vbTodo
+" ─── Variables ─────────────────────────────────────────────────────────────────
+" Whole names, however long. THEN is the exception: `IFD<SCRTHEN100`.
+syntax match vbVariable /\a\%(\%(THEN\)\@![[:alnum:]!@#%&?]\)*/
+syntax match vbStringVar /\a\%(\%(THEN\)\@![[:alnum:]!@#%&?]\)*\$/
+syntax match vbProcCall /\a[[:alnum:]!@#%&?]*\ze\.\s*[[:alnum:]\"$]/
+
+" ─── Numbers ───────────────────────────────────────────────────────────────────
+syntax match vbNumber /\d\+\%(\.\d\+\)\=/
+syntax match vbHexNumber /\$\x\+/
+syntax match vbBinNumber /%[01]\+/
+syntax match vbPi /\%d960/
+syntax match vbLineNumber /^\s*\d\+/
+
+" ─── Keywords, shortest first so that FREQ beats FRE ───────────────────────────
+syntax match vbRepeat /DO/
+syntax match vbMathKeyword /FN/
+syntax match vbConditional /IF/
+syntax match vbStatement /ON/
+syntax match vbOperator /OR/
+syntax match vbRepeat /TO/
+syntax match vbMathKeyword /ABS/
+syntax match vbMathKeyword /ADD/
+syntax match vbOperator /AND/
+syntax match vbStringFunc /ASC/
+syntax match vbUnimplemented /ATN/
+syntax match vbType /CLR/
+syntax match vbScreenKeyword /CLS/
+syntax match vbIOKeyword /CMD/
+syntax match vbUnimplemented /COS/
+syntax match vbMathKeyword /DEC/
+syntax match vbType /DEF/
+syntax match vbType /DIM/
+syntax match vbIOKeyword /DIR/
+syntax match vbStatement /END/
+syntax match vbOperator /EOR/
+syntax match vbUnimplemented /EXP/
+syntax match vbRepeat /FOR/
+syntax match vbUnimplemented /FRE/
+syntax match vbIOKeyword /GET/
+syntax match vbMathKeyword /INC/
+syntax match vbMathKeyword /INT/
+syntax match vbIOKeyword /JOY/
+syntax match vbStringFunc /LEN/
+syntax match vbType /LET/
+syntax match vbScreenKeyword /LOC/
+syntax match vbUnimplemented /LOG/
+syntax match vbGraphicsKeyword /MOB/
+syntax match vbEditKeyword /NEW/
+syntax match vbOperator /NOT/
+syntax match vbEditKeyword /OLD/
+syntax match vbUnimplemented /POS/
+syntax match vbMathKeyword /RND/
+syntax match vbEditKeyword /RUN/
+syntax match vbMathKeyword /SGN/
+syntax match vbUnimplemented /SIN/
+syntax match vbScreenKeyword /SPC/
+syntax match vbUnimplemented /SQR/
+syntax match vbType /SUB/
+syntax match vbAsmKeyword /SYS/
+syntax match vbScreenKeyword /TAB/
+syntax match vbType /TAG/
+syntax match vbUnimplemented /TAN/
+syntax match vbUnimplemented /USR/
+syntax match vbStringFunc /VAL/
+syntax match vbSoundKeyword /VOL/
+syntax match vbSoundKeyword /ADSR/
+syntax match vbEditKeyword /AUTO/
+syntax match vbMemoryKeyword /BANK/
+syntax match vbStringFunc /CHR\$/
+syntax match vbMemoryKeyword /CODE/
+syntax match vbEditKeyword /COMP/
+syntax match vbEditKeyword /CONT/
+syntax match vbMemoryKeyword /COPY/
+syntax match vbSystemKeyword /DATA/
+syntax match vbEditKeyword /DESC/
+syntax match vbIOKeyword /DISK/
+syntax match vbType /DUBL/
+syntax match vbStringFunc /DUP\$/
+syntax match vbConditional /ELSE/
+syntax match vbEditKeyword /EXEC/
+syntax match vbSystemKeyword /FAST/
+syntax match vbIOKeyword /FILE/
+syntax match vbMemoryKeyword /FILL/
+syntax match vbEditKeyword /FIND/
+syntax match vbMathKeyword /FRAC/
+syntax match vbSoundKeyword /FREQ/
+syntax match vbIOKeyword /GET#/
+syntax match vbStatement /GOTO/
+syntax match vbMathKeyword /HALF/
+syntax match vbEditKeyword /HALT/
+syntax match vbMathKeyword /JOIN/
+syntax match vbGraphicsKeyword /LINE/
+syntax match vbEditKeyword /LIST/
+syntax match vbEditKeyword /LITE/
+syntax match vbIOKeyword /LOAD/
+syntax match vbStringFunc /MID\$/
+syntax match vbRepeat /NEXT/
+syntax match vbIOKeyword /OPEN/
+syntax match vbScreenKeyword /PANX/
+syntax match vbScreenKeyword /PANY/
+syntax match vbStatement /PASS/
+syntax match vbMemoryKeyword /PEEK/
+syntax match vbGraphicsKeyword /PLOT/
+syntax match vbMemoryKeyword /POKE/
+syntax match vbIOKeyword /POLL/
+syntax match vbEditKeyword /PREV/
+syntax match vbStatement /PROC/
+syntax match vbEditKeyword /QUIT/
+syntax match vbSystemKeyword /READ/
+syntax match vbIOKeyword /SAVE/
+syntax match vbStatement /SEND/
+syntax match vbSystemKeyword /SLOW/
+syntax match vbRepeat /STEP/
+syntax match vbStatement /STOP/
+syntax match vbStringFunc /STR\$/
+syntax match vbMemoryKeyword /SWAP/
+syntax match vbConditional /THEN/
+syntax match vbStatement /TRAP/
+syntax match vbSystemKeyword /WAIT/
+syntax match vbSoundKeyword /WAVE/
+syntax match vbAsmKeyword /ASSEM/
+syntax match vbAsmKeyword /BASIC/
+syntax match vbScreenKeyword /BLANK/
+syntax match vbMemoryKeyword /BYTES/
+syntax match vbScreenKeyword /CATCH/
+syntax match vbSystemKeyword /CLOCK/
+syntax match vbIOKeyword /CLOSE/
+syntax match vbSystemKeyword /DEBUG/
+syntax match vbEditKeyword /ERROR/
+syntax match vbMemoryKeyword /FETCH/
+syntax match vbStatement /GOSUB/
+syntax match vbIOKeyword /GSAVE/
+syntax match vbGraphicsKeyword /HLINE/
+syntax match vbIOKeyword /INPUT/
+syntax match vbAsmKeyword /LABEL/
+syntax match vbStringFunc /LEFT\$/
+syntax match vbEditKeyword /LLIST/
+syntax match vbType /LOCAL/
+syntax match vbGraphicsKeyword /MOBXY/
+syntax match vbScreenKeyword /MULTI/
+syntax match vbSystemKeyword /PAUSE/
+syntax match vbEditKeyword /PLIST/
+syntax match vbStatement /POINT/
+syntax match vbScreenKeyword /PRINT/
+syntax match vbSoundKeyword /PULSE/
+syntax match vbEditKeyword /RENUM/
+syntax match vbGraphicsKeyword /SHAPE/
+syntax match vbMathKeyword /SPLIT/
+syntax match vbAsmKeyword /START/
+syntax match vbMemoryKeyword /STASH/
+syntax match vbStatement /TREND/
+syntax match vbGraphicsKeyword /VLINE/
+syntax match vbEditKeyword /VLIST/
+syntax match vbSoundKeyword /VOICE/
+syntax match vbMathKeyword /WHOLE/
+syntax match vbGraphicsKeyword /BITMAP/
+syntax match vbGraphicsKeyword /BMPCLR/
+syntax match vbGraphicsKeyword /BMPCOL/
+syntax match vbGraphicsKeyword /BMPLOC/
+syntax match vbIOKeyword /BUTTON/
+syntax match vbScreenKeyword /COLORS/
+syntax match vbSoundKeyword /CUTOFF/
+syntax match vbEditKeyword /DELETE/
+syntax match vbGraphicsKeyword /DETECT/
+syntax match vbMemoryKeyword /DETEXT/
+syntax match vbIOKeyword /DEVICE/
+syntax match vbMathKeyword /DOUBLE/
+syntax match vbSoundKeyword /FILTER/
+syntax match vbType /GLOBAL/
+syntax match vbIOKeyword /INPUT#/
+syntax match vbSystemKeyword /INTEND/
+syntax match vbGraphicsKeyword /LIMITS/
+syntax match vbEditKeyword /LISTER/
+syntax match vbGraphicsKeyword /MOBCLR/
+syntax match vbGraphicsKeyword /MOBCOL/
+syntax match vbGraphicsKeyword /MOBEXP/
+syntax match vbGraphicsKeyword /MOBPAT/
+syntax match vbGraphicsKeyword /MOBSET/
+syntax match vbEditKeyword /MODULE/
+syntax match vbScreenKeyword /NORMAL/
+syntax match vbIOKeyword /PADBUT/
+syntax match vbIOKeyword /PADDLE/
+syntax match vbIOKeyword /PRINT#/
+syntax match vbMathKeyword /RANDOM/
+syntax match vbSystemKeyword /RASTER/
+syntax match vbEditKeyword /RESUME/
+syntax match vbStatement /RETURN/
+syntax match vbStringFunc /RIGHT\$/
+syntax match vbSoundKeyword /SIDCLR/
+syntax match vbIOKeyword /STATUS/
+syntax match vbMemoryKeyword /SWITCH/
+syntax match vbIOKeyword /VERIFY/
+syntax match vbScreenKeyword /VIDLOC/
+syntax match vbGraphicsKeyword /ALLMOBS/
+syntax match vbScreenKeyword /CHARPAT/
+syntax match vbScreenKeyword /CHARSET/
+syntax match vbMathKeyword /COMPARE/
+syntax match vbScreenKeyword /COPYSET/
+syntax match vbType /DECIMAL/
+syntax match vbSystemKeyword /HALTINT/
+syntax match vbType /INTEGER/
+syntax match vbSystemKeyword /RESTORE/
+syntax match vbMemoryKeyword /REUPEEK/
+syntax match vbMemoryKeyword /REUPOKE/
+syntax match vbMemoryKeyword /STRINGS/
+syntax match vbSystemKeyword /VERSION/
+syntax match vbScreenKeyword /EXTENDED/
+syntax match vbIOKeyword /KEYPRESS/
+syntax match vbMemoryKeyword /LONGPEEK/
+syntax match vbMemoryKeyword /LONGPOKE/
+syntax match vbSystemKeyword /STARTINT/
+syntax match vbMathKeyword /SUBTRACT/
+syntax match vbGraphicsKeyword /COLLISION/
+syntax match vbSystemKeyword /INTERRUPT/
+syntax match vbScreenKeyword /LOWERCASE/
+syntax match vbSystemKeyword /POINT\s*TAG/
+syntax match vbScreenKeyword /UPPERCASE/
+syntax match vbType /VARIABLES/
+syntax match vbEditKeyword /MODULE\s*END/
+
+" ─── Definitions and references ────────────────────────────────────────────────
+syntax match vbLabelDef /\%(DESC\s*\d\+\s*,\s*\)\@<=\a[[:alnum:]!@#%&?]*/
+syntax match vbLabelDef /\%(\%(TAG\|LABEL\|PROC\)\s*\)\@<=\a[[:alnum:]!@#%&?]*/
+syntax match vbLineRef /\%(\%(GOTO\|GOSUB\|THEN\|ELSE\)\s*\)\@<=\d\+/
+" Character and sprite rows: `CODE--XXXX--`.
+syntax match vbBitPattern /\%(CODE\s*\)\@<=[-.X]\{8,}/
+
+" ─── Strings and comments ──────────────────────────────────────────────────────
+syntax region vbString start=/"/ end=/"\|$/ oneline contains=vbPetscii
+syntax match vbPetscii contained /{[^}]*}/
+syntax region vbComment matchgroup=vbCommentKeyword start=/REM/ end=/$/ oneline contains=vbTodo
+" ";" is a comment at the start of a statement; elsewhere in BASIC it is the
+" PRINT separator.
+syntax match vbMLComment /\%(^\s*\d*\|:\)\@<=\s*;.*$/ contains=vbTodo
 syntax keyword vbTodo contained TODO FIXME NOTE XXX HACK
 
-" ─── Strings and numbers ─────────────────────────────────────────────────────
-syntax region vbString start=/"/ skip=/\\"/ end=/"/ oneline contains=vbPetscii
-syntax match vbPetscii contained /{[^}]*}/
-syntax match vbHexNumber /\$\x\+/
-syntax match vbBinNumber /\%([[:alnum:]!@#%&?]\)\@<!%[01]\+\>/
-syntax match vbNumber /\<\d\+\%(\.\d\+\)\=\>/
-syntax match vbPi /\%d960/
-" String variables. Defined before the keyword groups so that CHR$, LEFT$ and
-" friends, which are matched later, take precedence.
-syntax match vbStringVar /\<\a[[:alnum:]!@#%&?]*\$/
-" Later definitions win in Vim, so the line number must come after vbNumber.
-syntax match vbLineNumber /^\s*\d\+\ze\%(\s\|$\)/
-
-" ─── Assembler blocks ────────────────────────────────────────────────────────
-" Machine language lives inside [] brackets; ; starts an ML comment.
-syntax region vbAsmBlock matchgroup=vbAsmDelimiter start=/\[/ end=/\]/ oneline contains=vbAsmMnemonic,vbAsmImmediate,vbHexNumber,vbBinNumber,vbNumber,vbMLComment,vbString
-syntax keyword vbAsmMnemonic contained ADC AND ASL BCC BCS BEQ BIT BMI BNE BPL
-  \ BRK BVC BVS CLC CLD CLI CLV CMP CPX CPY DEC DEX DEY EOR INC INX INY JMP
-  \ JSR LDA LDX LDY LSR NOP ORA PHA PHP PLA PLP ROL ROR RTI RTS SBC SEC SED
-  \ SEI STA STX STY TAX TAY TSX TXA TXS TYA
-syntax match vbAsmImmediate contained /#/
-
-" ─── Definitions and references ──────────────────────────────────────────────
-" Vim matches syntax items left to right and never re-covers consumed text, so
-" these use look-behind rather than \zs: the lead-in is another item already.
-syntax match vbLabelDef /\%(\<DESC\s\+\d\+\s*,\s*\)\@<=\a[[:alnum:]!@#%&?]*/
-syntax match vbLabelDef /\%(\<\%(TAG\|LABEL\|PROC\)\s\+\)\@<=\a[[:alnum:]!@#%&?]*/
-syntax match vbProcCall /\<\a[[:alnum:]!@#%&?]*\ze\.[[:alnum:]$]/
-syntax match vbLineRef /\%(\<\%(GOTO\|GOSUB\|THEN\|ELSE\)\s\+\)\@<=\d\+/
-
-" ─── Not implemented by Vision BASIC ─────────────────────────────────────────
-" These BASIC V2 functions are absent from Vision BASIC.
-syntax keyword vbUnimplemented ATN COS EXP FRE LOG POS SIN SQR TAN USR
-
-" ─── Assembler mode switches ───────────────────────────────────────────────────
-syntax keyword vbAsmKeyword ASSEM BASIC LABEL START SYS
-
-" ─── Editor & compiler commands ────────────────────────────────────────────────
-syntax keyword vbEditKeyword AUTO COMP CONT DELETE DESC ERROR EXEC FIND HALT
-  \ LIST LISTER LITE LLIST MODULE NEW OLD PLIST PREV QUIT RENUM RESUME RUN
-  \ VLIST
-syntax match vbEditKeyword /\<MODULE\s\+END/
-
-" ─── IF / THEN / ELSE ──────────────────────────────────────────────────────────
-syntax keyword vbConditional ELSE IF THEN
-
-" ─── FOR / NEXT / TO / STEP / DO ───────────────────────────────────────────────
-syntax keyword vbRepeat DO FOR NEXT STEP TO
-
-" ─── Program flow ──────────────────────────────────────────────────────────────
-syntax keyword vbStatement END GOSUB GOTO ON PASS POINT PROC RETURN SEND STOP
-  \ TRAP TREND
-
-" ─── Variable declaration & scope ──────────────────────────────────────────────
-syntax keyword vbType CLR DECIMAL DEF DIM DUBL GLOBAL INTEGER LET LOCAL SUB
-  \ TAG VARIABLES
-
-" ─── Word operators ────────────────────────────────────────────────────────────
-syntax keyword vbOperator AND EOR NOT OR
-
-" ─── Math commands & functions ─────────────────────────────────────────────────
-syntax keyword vbMathKeyword ABS ADD COMPARE DEC DOUBLE FN FRAC HALF INC INT
-  \ JOIN RANDOM RND SGN SPLIT SUBTRACT WHOLE
-syntax match vbMathKeyword /\<π/
-
-" ─── String functions ──────────────────────────────────────────────────────────
-syntax keyword vbStringFunc ASC LEN VAL
-syntax match vbStringFunc /\<CHR\$/
-syntax match vbStringFunc /\<DUP\$/
-syntax match vbStringFunc /\<LEFT\$/
-syntax match vbStringFunc /\<MID\$/
-syntax match vbStringFunc /\<RIGHT\$/
-syntax match vbStringFunc /\<STR\$/
-
-" ─── Bitmap & sprite commands ──────────────────────────────────────────────────
-syntax keyword vbGraphicsKeyword ALLMOBS BITMAP BMPCLR BMPCOL BMPLOC COLLISION
-  \ DETECT HLINE LIMITS LINE MOB MOBCLR MOBCOL MOBEXP MOBPAT MOBSET MOBXY PLOT
-  \ SHAPE VLINE
-
-" ─── SID sound commands ────────────────────────────────────────────────────────
-syntax keyword vbSoundKeyword ADSR CUTOFF FILTER FREQ PULSE SIDCLR VOICE VOL
-  \ WAVE
-
-" ─── Text screen commands ──────────────────────────────────────────────────────
-syntax keyword vbScreenKeyword BLANK CATCH CHARPAT CHARSET CLS COLORS COPYSET
-  \ EXTENDED LOC LOWERCASE MULTI NORMAL PANX PANY PRINT SPC TAB UPPERCASE
-  \ VIDLOC
-
-" ─── Memory & expansion RAM ────────────────────────────────────────────────────
-syntax keyword vbMemoryKeyword BANK BYTES CODE COPY DETEXT FETCH FILL LONGPEEK
-  \ LONGPOKE PEEK POKE REUPEEK REUPOKE STASH STRINGS SWAP SWITCH
-
-" ─── Disk, file & input commands ───────────────────────────────────────────────
-syntax keyword vbIOKeyword BUTTON CLOSE CMD DEVICE DIR DISK FILE GET GSAVE
-  \ INPUT JOY KEYPRESS LOAD OPEN PADBUT PADDLE POLL SAVE STATUS VERIFY
-syntax match vbIOKeyword /\<GET#/
-syntax match vbIOKeyword /\<INPUT#/
-syntax match vbIOKeyword /\<PRINT#/
-
-" ─── System, timing & interrupts ───────────────────────────────────────────────
-syntax keyword vbSystemKeyword CLOCK DATA DEBUG FAST HALTINT INTEND INTERRUPT
-  \ PAUSE RASTER READ RESTORE SLOW STARTINT VERSION WAIT
-syntax match vbSystemKeyword /\<POINT\s\+TAG/
+" ─── Assembler ─────────────────────────────────────────────────────────────────
+" The closing ] is usually omitted, so the block also ends with the line.
+" BASIC may follow on the same line: `[INC KIB:RETURN`.
+syntax region vbAsmBlock matchgroup=vbAsmDelimiter start=/\[/ end=/\]\|$/ oneline contains=TOP
+syntax match vbAsmMnemonic contained containedin=vbAsmBlock /\%([[:]\s*\)\@<=\%(ADC\|AND\|ASL\|BCC\|BCS\|BEQ\|BIT\|BMI\|BNE\|BPL\|BRK\|BVC\|BVS\|CLC\|CLD\|CLI\|CLV\|CMP\|CPX\|CPY\|DEC\|DEX\|DEY\|EOR\|INC\|INX\|INY\|JMP\|JSR\|LDA\|LDX\|LDY\|LSR\|NOP\|ORA\|PHA\|PHP\|PLA\|PLP\|ROL\|ROR\|RTI\|RTS\|SBC\|SEC\|SED\|SEI\|STA\|STX\|STY\|TAX\|TAY\|TSX\|TXA\|TXS\|TYA\)/
+syntax match vbAsmImmediate contained containedin=vbAsmBlock /#/
+syntax match vbMLComment contained containedin=vbAsmBlock /;.*$/ contains=vbTodo
 
 " ─── ML-safe commands ────────────────────────────────────────────────────────
 " Commands that remain usable inside an ASSEM block. Highlighting is provided
@@ -157,6 +285,7 @@ highlight default link vbAsmImmediate  Delimiter
 highlight default link vbLabelDef      Function
 highlight default link vbProcCall      Function
 highlight default link vbUnimplemented Error
+highlight default link vbBitPattern    Constant
 highlight default link vbAsmKeyword       PreProc
 highlight default link vbEditKeyword      Keyword
 highlight default link vbConditional      Conditional

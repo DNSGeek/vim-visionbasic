@@ -1,9 +1,7 @@
 """Generate vim-visionbasic/syntax/visionbasic.vim from the plugin database."""
 
 import os
-import re
 import sys
-import textwrap
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -48,20 +46,6 @@ L = []
 w = L.append
 
 
-def wrap_keywords(command, names, width=78):
-    """`syntax keyword vbFoo A B C` folded onto continuation lines."""
-    line = command
-    out = []
-    for n in names:
-        if len(line) + 1 + len(n) > width and line != command:
-            out.append(line)
-            line = "  \\ " + n
-        else:
-            line = line + " " + n if line != command else command + " " + n
-    out.append(line)
-    return out
-
-
 w('" Vim syntax file')
 w('" Language:    Vision BASIC (compiled BASIC for the Commodore 64)')
 w('" URL:         %s' % db["url"])
@@ -80,93 +64,78 @@ w("syntax case ignore")
 w("syntax sync minlines=50")
 w("")
 
-w('" ─── Comments ────────────────────────────────────────────────────────────────')
-w('" A :syntax keyword always outranks a :syntax match, so REM is deliberately')
-w('" absent from the keyword groups below and handled as a region instead.')
+
+# Vision BASIC is usually written crunched (`MOB0`, `GOSUB9200`, `FORD=0TO7`),
+# so everything is a :syntax match without word boundaries (:syntax keyword
+# would need them). Names cannot start with a keyword, and the variable match
+# consumes whole names, so mid-name text is left alone. Where two matches start
+# at the same place the one defined LAST wins, which fixes the order below.
+def section(title):
+    w('" ─── %s ' % title + "─" * max(3, 74 - len(title)))
+
+
+section("Variables")
+w('" Whole names, however long. THEN is the exception: `IFD<SCRTHEN100`.')
+w(r"syntax match vbVariable /\a\%(\%(THEN\)\@![[:alnum:]!@#%&?]\)*/")
+w(r"syntax match vbStringVar /\a\%(\%(THEN\)\@![[:alnum:]!@#%&?]\)*\$/")
+w(r"syntax match vbProcCall /\a[[:alnum:]!@#%&?]*\ze\.\s*[[:alnum:]\"$]/")
+w("")
+section("Numbers")
+w(r"syntax match vbNumber /\d\+\%(\.\d\+\)\=/")
+w(r"syntax match vbHexNumber /\$\x\+/")
+w(r"syntax match vbBinNumber /%[01]\+/")
+w(r"syntax match vbPi /\%d960/")
+w(r"syntax match vbLineNumber /^\s*\d\+/")
+w("")
+
+section("Keywords, shortest first so that FREQ beats FRE")
+entries = []
+for gid, _label, members in vbdb.groups(db):
+    for k in members:
+        name = vbdb.display(k["keyword"])
+        if k.get("fragment") or name in ("REM", "π"):
+            continue
+        group = "vbUnimplemented" if k.get("unimplemented") else GROUPS[gid][0]
+        entries.append((name, group))
+for name, group in sorted(entries, key=lambda e: (len(e[0]), e[0])):
+    # MODULE END and POINT TAG may be written with or without the space.
+    pat = name.replace("$", r"\$").replace(" ", r"\s*")
+    w("syntax match %s /%s/" % (group, pat))
+w("")
+
+section("Definitions and references")
+w(r"syntax match vbLabelDef /\%(DESC\s*\d\+\s*,\s*\)\@<=\a[[:alnum:]!@#%&?]*/")
+w(r"syntax match vbLabelDef /\%(\%(TAG\|LABEL\|PROC\)\s*\)\@<=\a[[:alnum:]!@#%&?]*/")
+w(r"syntax match vbLineRef /\%(\%(GOTO\|GOSUB\|THEN\|ELSE\)\s*\)\@<=\d\+/")
+w('" Character and sprite rows: `CODE--XXXX--`.')
+w(r"syntax match vbBitPattern /\%(CODE\s*\)\@<=[-.X]\{8,}/")
+w("")
+
+section("Strings and comments")
+w(r'syntax region vbString start=/"/ end=/"\|$/ oneline contains=vbPetscii')
+w(r"syntax match vbPetscii contained /{[^}]*}/")
 w(
-    r"syntax region vbComment matchgroup=vbCommentKeyword start=/\<REM\>/ end=/$/ oneline contains=vbTodo"
+    r"syntax region vbComment matchgroup=vbCommentKeyword start=/REM/ end=/$/ oneline contains=vbTodo"
 )
-w('" ";" only starts a comment in machine-language context — in BASIC it is the')
-w('" PRINT separator, so match it after "]", on its own line, or inside [].')
-w(r"syntax match vbMLComment /^\s*;.*$/ contains=vbTodo")
-w(r"syntax match vbMLComment /\%(^\s*\d\+\s\+\)\@<=;.*$/ contains=vbTodo")
-w(r"syntax match vbMLComment /\%(\]\s*\)\@<=;.*$/ contains=vbTodo")
-w(r"syntax match vbMLComment contained /;.*$/ contains=vbTodo")
+w('" ";" is a comment at the start of a statement; elsewhere in BASIC it is the')
+w('" PRINT separator.')
+w(r"syntax match vbMLComment /\%(^\s*\d*\|:\)\@<=\s*;.*$/ contains=vbTodo")
 w("syntax keyword vbTodo contained TODO FIXME NOTE XXX HACK")
 w("")
 
-w('" ─── Strings and numbers ─────────────────────────────────────────────────────')
-w(r'syntax region vbString start=/"/ skip=/\\"/ end=/"/ oneline contains=vbPetscii')
-w(r"syntax match vbPetscii contained /{[^}]*}/")
-w(r"syntax match vbHexNumber /\$\x\+/")
-w(r"syntax match vbBinNumber /\%([[:alnum:]!@#%&?]\)\@<!%[01]\+\>/")
-w(r"syntax match vbNumber /\<\d\+\%(\.\d\+\)\=\>/")
-w(r"syntax match vbPi /\%d960/")
-w('" String variables. Defined before the keyword groups so that CHR$, LEFT$ and')
-w('" friends, which are matched later, take precedence.')
-w(r"syntax match vbStringVar /\<\a[[:alnum:]!@#%&?]*\$/")
-w('" Later definitions win in Vim, so the line number must come after vbNumber.')
-w(r"syntax match vbLineNumber /^\s*\d\+\ze\%(\s\|$\)/")
-w("")
-
-w('" ─── Assembler blocks ────────────────────────────────────────────────────────')
-w('" Machine language lives inside [] brackets; ; starts an ML comment.')
+section("Assembler")
+w('" The closing ] is usually omitted, so the block also ends with the line.')
+w('" BASIC may follow on the same line: `[INC KIB:RETURN`.')
 w(
-    "syntax region vbAsmBlock matchgroup=vbAsmDelimiter start=/\\[/ end=/\\]/ oneline"
-    " contains=vbAsmMnemonic,vbAsmImmediate,vbHexNumber,vbBinNumber,vbNumber,vbMLComment,vbString"
+    r"syntax region vbAsmBlock matchgroup=vbAsmDelimiter start=/\[/ end=/\]\|$/ oneline contains=TOP"
 )
-for line in wrap_keywords(
-    "syntax keyword vbAsmMnemonic contained", sorted(db["mnemonics"])
-):
-    w(line)
-w(r"syntax match vbAsmImmediate contained /#/")
+w(
+    r"syntax match vbAsmMnemonic contained containedin=vbAsmBlock /\%%([[:]\s*\)\@<=\%%(%s\)/"
+    % r"\|".join(sorted(db["mnemonics"]))
+)
+w(r"syntax match vbAsmImmediate contained containedin=vbAsmBlock /#/")
+w(r"syntax match vbMLComment contained containedin=vbAsmBlock /;.*$/ contains=vbTodo")
 w("")
-
-w('" ─── Definitions and references ──────────────────────────────────────────────')
-w('" Vim matches syntax items left to right and never re-covers consumed text, so')
-w('" these use look-behind rather than \\zs: the lead-in is another item already.')
-w(r"syntax match vbLabelDef /\%(\<DESC\s\+\d\+\s*,\s*\)\@<=\a[[:alnum:]!@#%&?]*/")
-w(r"syntax match vbLabelDef /\%(\<\%(TAG\|LABEL\|PROC\)\s\+\)\@<=\a[[:alnum:]!@#%&?]*/")
-w(r"syntax match vbProcCall /\<\a[[:alnum:]!@#%&?]*\ze\.[[:alnum:]$]/")
-w(r"syntax match vbLineRef /\%(\<\%(GOTO\|GOSUB\|THEN\|ELSE\)\s\+\)\@<=\d\+/")
-w("")
-
-w('" ─── Not implemented by Vision BASIC ─────────────────────────────────────────')
-unimpl = sorted(k["keyword"] for k in db["keywords"] if k.get("unimplemented"))
-w('" These BASIC V2 functions are absent from Vision BASIC.')
-for line in wrap_keywords("syntax keyword vbUnimplemented", unimpl):
-    w(line)
-w("")
-
-for gid, label, members in vbdb.groups(db):
-    group, _link, comment = GROUPS[gid]
-    names = [
-        k["keyword"]
-        for k in members
-        if not k.get("unimplemented")
-        and not k.get("fragment")
-        and k["keyword"] != "REM"
-    ]
-    plain = sorted(
-        vbdb.display(n) for n in names if vbdb.plain(vbdb.display(n)) and " " not in n
-    )
-    odd = sorted(n for n in names if not (vbdb.plain(vbdb.display(n)) and " " not in n))
-    if not plain and not odd:
-        continue
-    w('" ─── %s ' % comment + "─" * max(3, 74 - len(comment)))
-    if plain:
-        for line in wrap_keywords("syntax keyword %s" % group, plain):
-            w(line)
-    for n in odd:
-        # CHR$, GET#, MODULE END, POINT TAG, SPC( ...
-        pat = re.escape(vbdb.display(n)).replace("\\ ", r"\s\+")
-        pat = pat.replace("\\$", r"\$").replace("\\#", "#")
-        if re.fullmatch(r"[A-Za-z]+", vbdb.display(n)):
-            tail = r"\>"
-        else:
-            tail = ""
-        w(r"syntax match %s /\<%s%s/" % (group, pat, tail))
-    w("")
 
 w('" ─── ML-safe commands ────────────────────────────────────────────────────────')
 w('" Commands that remain usable inside an ASSEM block. Highlighting is provided')
@@ -195,6 +164,7 @@ w("highlight default link vbAsmImmediate  Delimiter")
 w("highlight default link vbLabelDef      Function")
 w("highlight default link vbProcCall      Function")
 w("highlight default link vbUnimplemented Error")
+w("highlight default link vbBitPattern    Constant")
 for gid in GROUPS:
     group, link, _ = GROUPS[gid]
     w("highlight default link %-18s %s" % (group, link))

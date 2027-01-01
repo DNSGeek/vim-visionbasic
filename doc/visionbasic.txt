@@ -71,8 +71,9 @@ or with a modeline in the listing itself: >
     Renumber every numbered line in the buffer and follow the references:
     GOTO, GOSUB, THEN and ELSE targets, the line numbers of DESC, TRAP and DO,
     the second argument of INTERRUPT (the first is a raster line, not a line
-    number) and the target of POINT. Text inside REM and ; comments is left
-    untouched.
+    number), every = target of POINT, and assembler branch and jump targets
+    such as JMP1000. Crunched forms like GOSUB9200 are followed too. Text
+    inside strings and comments is left untouched.
 
 :VBUppercase                                                    *:VBUppercase*
     Fold the Vision BASIC keywords and 6502 mnemonics in the range up to upper

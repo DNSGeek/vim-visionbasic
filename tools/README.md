@@ -32,4 +32,4 @@ editors offer the same set. It looks for a sibling `vscode-visionbasic`
 checkout by default; override with `--snippets PATH` or
 `$VISIONBASIC_SNIPPETS`.
 
-`ftplugin/`, `ftdetect/` and `indent/` are hand-written.
+`ftplugin/`, `ftdetect/`, `indent/` and `autoload/visionbasic/` are hand-written.
