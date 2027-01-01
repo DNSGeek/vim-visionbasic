@@ -34,8 +34,7 @@ def entry(kw):
         params = []
         for p in kw["parameters"]:
             params.append(
-                "[%s, %s, %s, %s]"
-                % (
+                "[{}, {}, {}, {}]".format(
                     vstr(p["name"]),
                     vstr(p.get("range") or p.get("type") or ""),
                     vstr(p.get("description", "")),
@@ -55,14 +54,18 @@ def entry(kw):
     )
     if flags:
         d["f"] = vstr(flags)
-    return "{" + ", ".join("%s: %s" % (vstr(k), v) for k, v in d.items()) + "}"
+    return "{" + ", ".join(f"{vstr(k)}: {v}" for k, v in d.items()) + "}"
 
 
 L = []
 w = L.append
 w('" Vision BASIC keyword database and helper functions.')
-w('" Generated from the C64 IDE VisionBASIC %s plugin definition.' % db["version"])
-w('" Source: %s' % db["url"])
+w(
+    '" Generated from the C64 IDE VisionBASIC {} plugin definition.'.format(
+        db["version"]
+    )
+)
+w('" Source: {}'.format(db["url"]))
 w('" NOTE: Generated file — regenerate rather than editing by hand.')
 w("scriptencoding utf-8")
 w("")
@@ -75,11 +78,11 @@ for kw in db["keywords"]:
     if kw.get("fragment"):
         continue
     name = vbdb.display(kw["keyword"])
-    w("let s:db[%s] = %s" % (vstr(name.upper()), entry(kw)))
+    w(f"let s:db[{vstr(name.upper())}] = {entry(kw)}")
 w("")
-w("let s:mnemonics = [%s]" % ", ".join(vstr(m) for m in db["mnemonics"]))
-w("let s:math_note = %s" % vstr(db["notes"]["math"]))
-w("let s:var_note = %s" % vstr(db["notes"]["variables"]))
+w("let s:mnemonics = [{}]".format(", ".join(vstr(m) for m in db["mnemonics"])))
+w("let s:math_note = {}".format(vstr(db["notes"]["math"])))
+w("let s:var_note = {}".format(vstr(db["notes"]["variables"])))
 w("")
 w('" ─── Public accessors ────────────────────────────────────────────────────────')
 w("function! visionbasic#keywords() abort")

@@ -48,8 +48,12 @@ w = L.append
 
 w('" Vim syntax file')
 w('" Language:    Vision BASIC (compiled BASIC for the Commodore 64)')
-w('" URL:         %s' % db["url"])
-w('" Generated:   from the C64 IDE VisionBASIC %s plugin definition.' % db["version"])
+w('" URL:         {}'.format(db["url"]))
+w(
+    '" Generated:   from the C64 IDE VisionBASIC {} plugin definition.'.format(
+        db["version"]
+    )
+)
 w('"              Token table extracted from VISION BASIC.VEX ($AC31);')
 w('"              keyword docs from the Vision BASIC Cheat Sheet.')
 w('" NOTE:        Generated file — regenerate rather than editing by hand.')
@@ -71,7 +75,7 @@ w("")
 # consumes whole names, so mid-name text is left alone. Where two matches start
 # at the same place the one defined LAST wins, which fixes the order below.
 def section(title):
-    w('" ─── %s ' % title + "─" * max(3, 74 - len(title)))
+    w(f'" ─── {title} ' + "─" * max(3, 74 - len(title)))
 
 
 section("Variables")
@@ -100,7 +104,7 @@ for gid, _label, members in vbdb.groups(db):
 for name, group in sorted(entries, key=lambda e: (len(e[0]), e[0])):
     # MODULE END and POINT TAG may be written with or without the space.
     pat = name.replace("$", r"\$").replace(" ", r"\s*")
-    w("syntax match %s /%s/" % (group, pat))
+    w(f"syntax match {group} /{pat}/")
 w("")
 
 section("Definitions and references")
@@ -129,9 +133,10 @@ w('" BASIC may follow on the same line: `[INC KIB:RETURN`.')
 w(
     r"syntax region vbAsmBlock matchgroup=vbAsmDelimiter start=/\[/ end=/\]\|$/ oneline contains=TOP"
 )
+mnemonics = r"\|".join(sorted(db["mnemonics"]))
 w(
-    r"syntax match vbAsmMnemonic contained containedin=vbAsmBlock /\%%([[:]\s*\)\@<=\%%(%s\)/"
-    % r"\|".join(sorted(db["mnemonics"]))
+    r"syntax match vbAsmMnemonic contained containedin=vbAsmBlock"
+    + rf" /\%([[:]\s*\)\@<=\%({mnemonics}\)/"
 )
 w(r"syntax match vbAsmImmediate contained containedin=vbAsmBlock /#/")
 w(r"syntax match vbMLComment contained containedin=vbAsmBlock /;.*$/ contains=vbTodo")
@@ -140,7 +145,7 @@ w("")
 w('" ─── ML-safe commands ────────────────────────────────────────────────────────')
 w('" Commands that remain usable inside an ASSEM block. Highlighting is provided')
 w('" by the groups above; the list is exposed for :help and for ftplugin use.')
-w("let b:visionbasic_ml_safe = [%s]" % ", ".join("'%s'" % k for k in db["mlSafe"]))
+w("let b:visionbasic_ml_safe = [{}]".format(", ".join(f"'{k}'" for k in db["mlSafe"])))
 w("")
 
 w('" ─── Highlight links ─────────────────────────────────────────────────────────')
@@ -165,13 +170,12 @@ w("highlight default link vbLabelDef      Function")
 w("highlight default link vbProcCall      Function")
 w("highlight default link vbUnimplemented Error")
 w("highlight default link vbBitPattern    Constant")
-for gid in GROUPS:
-    group, link, _ = GROUPS[gid]
-    w("highlight default link %-18s %s" % (group, link))
+for group, link, _ in GROUPS.values():
+    w(f"highlight default link {group:<18} {link}")
 w("")
 w('" Legacy group names from earlier releases of this plugin.')
 for old, new in LEGACY_LINKS:
-    w("highlight default link %-18s %s" % (old, new))
+    w(f"highlight default link {old:<18} {new}")
 w("")
 w("let b:current_syntax = 'visionbasic'")
 
